@@ -2430,6 +2430,14 @@ function renderWrs3dView(el){
   const inPh=L.filter(x=>x.p===w3Ph),areas=[...new Set(inPh.map(x=>x.a))].sort(),show=inPh.filter(x=>w3Ar==='all'||x.a===w3Ar);
   if(!show.some(x=>x.k===w3K))w3K=(show[show.length-1]||{}).k||null;
   const stage=h('div',{});
+  { const rs=L.map(x=>x.r),lo=Math.min(...rs),hi=Math.max(...rs),last=L.slice(-2);
+    el.append(h('div',{class:'card',style:'border-left:5px solid #ff6b6b'},
+      h('div',{style:'font-size:17px;font-weight:800;line-height:1.35'},'Waste – what the samples show'),
+      h('div',{style:'font-size:14px;margin-top:4px;line-height:1.5'},'In all '+L.length+' samples the contractor’s 02/11 survey gives ',h('b',{style:'color:#ff8a7a'},lo.toFixed(1)+'× to '+hi.toFixed(1)+'×'),' the waste of our survey. The last two (agreed method, his points + ours): ',h('b',{style:'color:#ff8a7a'},last.map(x=>x.k+' '+x.r.toFixed(1)+'×').join(' · ')),'. Pick a sample below – red = heaps, blue = his surface.'),
+      h('div',{dir:'rtl',style:'font-size:13.5px;margin-top:4px;color:#cfe0f2'},'في جميع العينات، رفع المقاول 02/11 يعطي '+lo.toFixed(1)+' إلى '+hi.toFixed(1)+' ضعف كمية المخلفات حسب رفعنا.'),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
+        h('button',{class:'btn sm pri',onclick:e=>wrsPropPdf(e.currentTarget)},'📄 Proposal 1.4 (PDF)'),
+        h('button',{class:'btn sm',onclick:()=>{lsSet('es_v3o','1');lsSet('es_v3s','waste');homeView=null;renderHome()}},'☰ All waste details'))));}
   el.append(h('div',{class:'card'},h('div',{style:'font-weight:700;margin-bottom:6px'},'Phase'),h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},...[1,2,3,4].map(p=>{const n=L.filter(x=>x.p===p).length;return chip('Phase '+p+(n?' ('+n+')':''),p===w3Ph,!n,()=>{w3Ph=p;w3Ar='all';w3K=null;renderHome()},n?'':'No samples in this phase yet')})),
     h('div',{style:'font-weight:700;margin:10px 0 6px'},'Area'),h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},chip('All areas',w3Ar==='all',0,()=>{w3Ar='all';renderHome()}),...areas.map(a=>chip('Area '+a+' · '+(inPh.find(x=>x.a===a).z),w3Ar===a,0,()=>{w3Ar=a;w3K=null;renderHome()}))),
     h('div',{style:'font-weight:700;margin:10px 0 6px'},'Sample'),h('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px'},...show.map(x=>h('button',{class:'as-chip'+(x.k===w3K?' on':''),style:'text-align:left;padding:8px 12px;display:block;height:auto;white-space:normal;line-height:1.35;border-radius:12px',onclick:()=>{w3K=x.k;renderHome()}},
@@ -2619,7 +2627,7 @@ function homeV3(el,T,spT,openN){
   // ----- groups of the drawer
   const G={fill:[['WIRs','#fill','Site check','Findings'],['Fill areas – work started first','@areas:fill'],['Reports','Progress plan','Daily report','Monthly report']],
     cut:[['Cut checks (consultant)','@cutchk'],['WIRs','#cut'],['Cut areas – work started first','@areas:cut'],['Reports','Progress plan']],
-    waste:[['Latest survey','Sample J – 07/12 (joint)','Sample I – 03/12 + 05/12','Proposal 1.4 (PDF)'],['Work','3D samples – choose area','Satellite evidence','Heap fields – phase 1','Waste joint re-survey','Waste spot-check'],['WIRs','#waste'],['Reports','Waste verification report','Progress plan']],
+    waste:[['Start here','3D samples – choose area','Proposal 1.4 (PDF)'],['WIRs','#waste'],['All details','Waste verification report','Satellite evidence','Sample J – 07/12 (joint)','Sample I – 03/12 + 05/12','Heap fields – phase 1','Waste joint re-survey','Waste spot-check']],
     util:[['Work','Utilities','Trees – phase 1'],['WIRs','#util'],['Reports','Utilities']]};
   const kW=k=>{let n=0,o=0;try{for(const w of Object.values(S.wirs)){if(wirKindOf(w)!==k)continue;n++;if(Object.values(w.items||{}).some(i=>!i.done))o++}}catch(e){}return [n,o]};
   const QC={'Work areas':'#4f8ff7','WIR register':'#0e8f8a','Contractor WIR':'#3b62c4','3D terrain':'#7c5cff','Monthly report':'#2a8a4b','Daily report':'#2a8a4b','Scan photo':'#8fa6c0','Waste spot-check':'#f08c2e','Waste verification report':'#2a8a4b','Satellite evidence':'#4fc3f7','Trees – phase 1':'#30d158','Heap fields – phase 1':'#f0a93a','Sample I – 03/12 + 05/12':'#2a8a4b','Site refusals':'#e5645f','Findings':'#e0a13a','BOQ & quantities':'#b48cff','Progress replay':'#22b4e6','Points for QS':'#0e8f8a','Site check':'#e5645f','BM check':'#8fa6c0','Khuzam 3 joint':'#e8892b','Utilities':'#ff8a1f','Progress plan':'#e5484d','Waste joint re-survey':'#e5484d','Data':'#8fa6c0'};
@@ -2643,7 +2651,7 @@ function homeV3(el,T,spT,openN){
   const att=(()=>{let n=findOpenCount()+refOpen().length;try{n+=cwList().filter(x=>((S.wirs[x]||{}).status||'')==='pending').length}catch(e){}return n})();
   const ri=(id,ic,lab,n)=>h('button',{class:'v3-ri','data-s':id,title:lab,onclick:()=>openD(id)},h('span',{class:'v3-rii'},ic),h('span',{class:'v3-ril'},lab),n?h('span',{class:'v3-rb'},String(n)):null);
   const rail=h('nav',{class:'v3-rail','aria-label':'Drawer'},h('button',{class:'v3-ri v3-menu',title:'Open the drawer',onclick:()=>dr.classList.contains('on')?closeD():openD('ov')},h('span',{class:'v3-rii'},h('i'),h('i'),h('i')),h('span',{class:'v3-ril'},'Menu')),
-    ri('fill','▲','Fill',kW('fill')[1]),ri('cut','▼','Cut',kW('cut')[1]),ri('waste','🟫','Waste',kW('waste')[1]),ri('util','⚡','Utilities',kW('util')[1]),h('button',{class:'v3-ri',title:'Check the status of a WIR by its number',onclick:()=>{openD('ov');setTimeout(()=>{const q=dr.querySelector('.v3-q');if(q)q.focus()},80)}},h('span',{class:'v3-rii'},'🔎'),h('span',{class:'v3-ril'},'WIR status')),h('div',{style:'flex:1'}),
+    ri('fill','▲','Fill',kW('fill')[1]),ri('cut','▼','Cut',kW('cut')[1]),(()=>{const b=ri('waste','🟫','Waste',kW('waste')[1]);b.title='Waste – 3D summary of all samples';b.onclick=()=>{homeView='wrs3d';renderHome()};return b})(),ri('util','⚡','Utilities',kW('util')[1]),h('button',{class:'v3-ri',title:'Check the status of a WIR by its number',onclick:()=>{openD('ov');setTimeout(()=>{const q=dr.querySelector('.v3-q');if(q)q.focus()},80)}},h('span',{class:'v3-rii'},'🔎'),h('span',{class:'v3-ril'},'WIR status')),h('div',{style:'flex:1'}),
     h('button',{class:'v3-ri',title:'Back to the classic home page (all tiles as before)',onclick:()=>{lsSet('es_hv3','0');renderHome()}},h('span',{class:'v3-rii'},'⇆'),h('span',{class:'v3-ril'},'Classic')));
   function openD(id){dr.classList.add('on');scrim.classList.add('on');lsSet('es_v3s',id);setTimeout(()=>fillAreas(id),30);dr._cur=id;const qi=dr.querySelector('.v3-q');if(qi)qi.value='';body.querySelectorAll('.qt').forEach(b=>b.style.display='');body.querySelectorAll('.v3-sec').forEach(sc=>sc.style.display=id==='ov'||sc.dataset.s===id?'':'none');const ttl=dr.querySelector('.v3-dh b');if(ttl){const sh=body.querySelector('[data-s="'+id+'"] .v3-sh b');ttl.textContent=id==='ov'?'Khuzam 04 · everything':'Khuzam 04 · '+(sh?sh.textContent:'')}body.scrollTop=0;lsSet('es_v3o','1');rail.querySelectorAll('.v3-ri[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===id));try{spinNeedles(dr)}catch(e){}}
   function fillAreas(id){for(const box of body.querySelectorAll('[data-areas]')){const kind=box.dataset.areas;if(box._done||(id!=='ov'&&id!==kind))continue;box._done=1;const L=[];
@@ -2736,13 +2744,13 @@ function homeTiles(el){
       h('button',{class:'mlink mt',onclick:()=>setMode('all')},'Show all tiles'),lsGet('es_mpl','1')==='0'?h('button',{class:'mlink mt',onclick:()=>{lsSet('es_mpl','1');renderHome()}},'Show site pulse'):null));
     }
     spinNeedles(el);
-    if(!V2)el.append(h('div',{class:'mut',style:'font-size:12px;margin:14px 0 26px;text-align:center'},(S.meta.name||'EarthSync')+' · build 609'));else el.append(h('div',{class:'hfoot'},h('span',{},(S.meta.name||'EarthSync')+' · Khuzam 04 Enabling'),h('span',{},'Khatib & Alami – Surveying'),h('span',{},'build 609')));
+    if(!V2)el.append(h('div',{class:'mut',style:'font-size:12px;margin:14px 0 26px;text-align:center'},(S.meta.name||'EarthSync')+' · build 610'));else el.append(h('div',{class:'hfoot'},h('span',{},(S.meta.name||'EarthSync')+' · Khuzam 04 Enabling'),h('span',{},'Khatib & Alami – Surveying'),h('span',{},'build 610')));
     return;
   }
   el.append(h('div',{class:'tiles'},...tiles));spinNeedles(el);
   if(phone&&lsGet('es_mpl','1')!=='0'){try{const pu=sitePulse(true);pu.querySelector('.v3-ph').append(h('button',{class:'m-phide',onclick:()=>{lsSet('es_mpl','0');renderHome()}},'Hide'));el.classList.add('mpl');const hw=el.querySelector('.hero .hwrap')||el.querySelector('.hero .hs');if(hw)hw.after(pu);else{const hr=el.querySelector('.hero');hr?hr.after(pu):el.prepend(pu)}requestAnimationFrame(()=>{const sc=pu.querySelector('.v3-pv');if(sc)sc.scrollLeft=sc.scrollWidth})}catch(e){console.warn(e)}}
   el.append(h('div',{style:'text-align:center;margin-top:12px'},phone?(lsGet('es_mpl','1')==='0'?h('button',{class:'mlink mt',onclick:()=>{lsSet('es_mpl','1');renderHome()}},'Show site pulse'):null):h('button',{class:'mlink mt',onclick:()=>setMode('simple')},'Simple view'),innerWidth>=1000?h('button',{class:'mlink mt',style:'margin-left:8px',onclick:()=>{lsSet('es_hv3','1');renderHome()}},'✦ New home'):null));
-  el.append(h('div',{class:'mut',style:'font-size:12px;margin:12px 0 26px;text-align:center'},(S.meta.name||'EarthSync')+' · '+W.length+' WIRs · '+fmt(pts)+' contractor points loaded · build 609'));
+  el.append(h('div',{class:'mut',style:'font-size:12px;margin:12px 0 26px;text-align:center'},(S.meta.name||'EarthSync')+' · '+W.length+' WIRs · '+fmt(pts)+' contractor points loaded · build 610'));
   el.append(themeBar());
 }
 /* =====================================================================
@@ -5133,7 +5141,7 @@ function build3D(){
   const oc=$('#cwBox');if(oc)oc.remove();const opb=$('#ptBox');if(opb)opb.remove();
   const ol=$('#legBox3');if(ol)ol.remove();
   if(!hasZ)$('#three').append(h('div',{id:'threeMsg'},`No elevations yet (${Z.length} of ${C.length} points). Load the design file or import a PNEZ file with Z in the Data tab.`));
-  else $('#three').append(h('div',{id:'threeMsg',style:'border-color:var(--line);width:auto;font-size:12px'},`${DES?'Design':'Control'} Z ${zmin.toFixed(2)} → ${zmax.toFixed(2)} m · vertical ×${exag}${pondsOn&&DES&&pondCache?` · ${pondCache.list.length} ponds`:''} · build 609`));
+  else $('#three').append(h('div',{id:'threeMsg',style:'border-color:var(--line);width:auto;font-size:12px'},`${DES?'Design':'Control'} Z ${zmin.toFixed(2)} → ${zmax.toFixed(2)} m · vertical ×${exag}${pondsOn&&DES&&pondCache?` · ${pondCache.list.length} ponds`:''} · build 610`));
   if(cw)$('#three').append(cwAll?cwPanelAll():cwPanel(+cwSel));
   {const oc3=$('#pondChip');if(oc3)oc3.remove();$('#three').append(h('button',{id:'pondChip',onclick:toggleBrook},''),h('button',{id:'pondsChip',onclick:togglePonds},''),h('button',{id:'wasteChip',onclick:toggleWaste},''),h('button',{id:'hoardChip',onclick:toggleHoard,title:'Hoarding grading NGL 1 (Unifier): red = higher than the approved NGL, blue = lower, green = within 5 cm, grey = no approved NGL'},''));pondLabels();placeChips()}
   {const ot=$('#tools3');if(ot)ot.remove();$('#three').append(tools3());const ox=$('#fsExit');if(ox)ox.remove();if(document.body.classList.contains('fs3'))$('#three').append(fsExitBtn())}
@@ -8235,8 +8243,9 @@ async function accRequestsCard(){
    1) on opening: "What's new" card for builds newer than the one this device last saw
    2) app left open: checks every 10 min for a newer earthsync.html and offers "Update now"
    3) owner: Announce card – one message to copy / share on WhatsApp to the approved users */
-const APP_BUILD=609;
+const APP_BUILD=610;
 const WHATS_NEW={
+  610:['Waste made simple: the Waste button opens the 3D summary straight away (one line of findings + Proposal 1.4 PDF); everything else is under ☰ All waste details.'],
   609:['Key plan: samples on the same spot (E/I, C/D, G/J) are spread out on short leader lines, each with a bigger tap area.'],
   608:['3D samples: the green/cyan boundary line is no longer drawn.'],
   607:['3D samples clearer: our heaps red, the ground between them grey; Contractor raises his 02/11 surface as a see-through blue blanket over them, so the filled gaps are plain to see.'],
